@@ -3,7 +3,7 @@ title: Config
 description: Overview of Config
 ---
 - pathPrefix:
-    - /premiere-pro/uxp/
+    - /premiere/uxp/
 
 - versions:
 
