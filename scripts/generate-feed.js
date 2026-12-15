@@ -5,9 +5,9 @@ const { execSync } = require("node:child_process");
 // Define root directory relative to this script (scripts/generate-feed.js -> ../)
 const ROOT_DIR = path.resolve(__dirname, "..");
 
-const SITE_BASE = "https://developer.adobe.com/premiere-pro/uxp";
+const SITE_BASE = "https://developer.adobe.com/premiere/uxp";
 const CHANGELOG_PATH = "changelog";
-const CHANGELOG_DIR = path.posix.dirname(CHANGELOG_PATH);
+const CHANGELOG_DIR = CHANGELOG_PATH;
 const CHANGELOG_URL = `${SITE_BASE}/${CHANGELOG_PATH}/`;
 const FEED_URL = `${SITE_BASE}/feed.xml`;
 const CHANGELOG_FILE = path.join(

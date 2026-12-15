@@ -1,8 +1,6 @@
-# Adobe I/O Documentation Template
+# Premiere UXP documentation
 
-This is a site template built with the [Adobe I/O Theme](https://github.com/adobe/aio-theme).
-
-View the [demo](https://adobedocs.github.io/dev-site-documentation-template/) running on Github Pages.  
+This repository contains the Premiere UXP docs, published using Edge Delivery Services (EDS).
 
 ## Where to ask for help
 

@@ -8,7 +8,7 @@ description: Changelog in UXP version
 
 ### New
 
-- Support for [UXP Plugins in Premiere Pro v25.1 (Beta)](https://developer.adobe.com/premiere-pro/uxp/)
+- Support for [UXP Plugins in Premiere Pro v25.1 (Beta)](https://developer.adobe.com/premiere/uxp/)
 - [ResizeObserver APIs](reference-js/global-members/html-dom/resize-observer.md) to observe an element's dimension or border-box, allowing better management of automatic adjustments and providing a performant way of observing size changes of elements.
 - [IntersectionObserver APIs](reference-js/global-members/html-dom/intersection-observer.md) to observe changes in the intersection of a target element with an ancestor element, unblocking cases for lazy loading of assets and facilitating infinite scrolling.
 - Added support for `:first-child` and `:not(:first-child)` pseudo-classes to enhance the existing `Web Component` support by allowing targeting of the desired elements

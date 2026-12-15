@@ -2,30 +2,115 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>Changelog</title>
-    <link>https://developer.adobe.com/premiere-pro/uxp/changelog/</link>
-    <atom:link href="https://developer.adobe.com/premiere-pro/uxp/feed.xml" rel="self" type="application/rss+xml" />
+    <link>https://developer.adobe.com/premiere/uxp/changelog/</link>
+    <atom:link href="https://developer.adobe.com/premiere/uxp/feed.xml" rel="self" type="application/rss+xml" />
     <description>What's New</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 03 Sep 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 22 Oct 2026 00:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Premiere v27.0.0</title>
+      <link>https://developer.adobe.com/premiere/uxp/changelog/#premiere-v2700</link>
+      <guid isPermaLink="false">premiere-v2700</guid>
+      <pubDate>Thu, 22 Oct 2026 00:00:00 GMT</pubDate>
+      <description><![CDATA[<p>This major version release of Premiere comes with added features, bug fixes, and general documentation updates.</p>
+<p>As part of this release Premiere now supports UXP 9.4. For more details on what this includes check out the <a href="https://developer.adobe.com/uxp/uxp-api/changelog#uxp-v94">UXP 9.4 Changelog</a> at the <a href="https://developer.adobe.com/uxp/">UXP Developer Hub</a>.</p>
+<h3>Breaking Changes</h3>
+<h3>The <code>Application</code> class</h3>
+<p>We've decided to remove the <code>Application</code> class from the exposed set of classes available from the <code>premierepro</code> module, and the <code>version</code> _asynchronous_ instance property it had documented.</p>
+<pre><code>const ppro = require(&quot;premierepro&quot;);
+console.log(typeof ppro.Application);  // &quot;undefined&quot;</code></pre>
+<p>The <code>version</code> property didn't have a great way to be accessed at runtime: since there isn't a way to properly instantiate an <code>Application</code> object to even access the <code>version</code> property, this didn't make sense to have available in the first place. Current version information is better served through the <a href="https://developer.adobe.com/premiere/uxp/uxp-api/reference-js/modules/uxp/host-information/host/">UXP <code>host</code> object</a> which includes _synchronous_ properties about the current Premiere version details instead, and is more consistent with other Adobe applications which support UXP plugins.</p>
+<p>The documented <code>Application</code> class and its TypeScript declaration in <code>@adobe/premierepro</code> still remains, however, as the class is used with some <code>EventManager</code> event listener functions. We're planning on improving our documentation generally around events and where the <code>Application</code> class does fit in here. Stay tuned!</p>
+<h3>New APIs</h3>
+<p>A number of new APIs have been added in this release. More details on each can be seen in each class's documentation page. If you'd like to see more examples of using all of these new APIs in action, check out the <code>premiere-api</code> sample panel in the <a href="https://github.com/AdobeDocs/uxp-premiere-pro-samples">UXP Premiere Pro Samples</a> repository.</p>
+<ul>
+<li>The <a href="https://developer.adobe.com/premiere/uxp/ppro-reference/constants/"><code>Constants</code></a> module has a few updates to available enumerations:</li>
+<li>A missing <code>CARIBBEAN</code> value has been found and added for the <a href="https://developer.adobe.com/premiere/uxp/ppro-reference/constants/#projectitemcolorlabel"><code>ProjectItemColorLabel</code></a> enumeration.</li>
+<li>A new enumeration for <a href="https://developer.adobe.com/premiere/uxp/ppro-reference/constants/#projectitemtype"><code>ProjectItemType</code></a> has been added to help make identifying <code>ProjectItem</code>s easier.</li>
+</ul>
+<ul>
+<li>Two new classes have been added to introduce some initial support for After Effects-authored MoGRTs when working with <a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/componentparam/"><code>ComponentParam</code></a>s:</li>
+<li><a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/mogrtcomment/"><code>MogrtComment</code></a> allows for reading comment text assocatiated with a component parameter.</li>
+<li><a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/mogrttext/"><code>MogrtText</code></a> allows for reading and editing Source Text content, fonts, sizes, and styles. <code>MogrtText</code> instances respect author-defined editing restrictions. Currently these only work with single-run text.</li>
+</ul>
+<p>We'll continue adding more support for MoGRT capabilities in the future!</p>
+<ul>
+<li><a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/ticktime/"><code>TickTime</code></a> now has utility functions <a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/ticktime/#timetotimecode"><code>timeToTimecode</code></a> and <a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/ticktime/#timecodetotime"><code>timecodeToTime</code></a> for converting to and from timecode strings.</li>
+</ul>
+<pre><code>    const ppro = require(&quot;premierepro&quot;);
+    const project = await ppro.Project.getActiveProject();
+    const sequence = await project.getActiveSequence();
+
+    const tickTime = await sequence.getPlayerPosition();
+    const frameRate = (await sequence.getSettings()).getVideoFrameRate();
+    const timeDisplay = await sequence.getSequenceVideoTimeDisplayFormat();
+
+    const timecode = ppro.TickTime.timeToTimecode(tickTime, frameRate, timeDisplay);
+
+    // Converting back into a TickTime
+    const originalTickTime = ppro.TickTime.timecodeToTime(timecode, frameRate, timeDisplay);</code></pre>
+<ul>
+<li><a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/timedisplay/"><code>TimeDisplay</code></a> now has a proper constructor to help when using with the above-added timecode utility functions. You can use the available <a href="https://developer.adobe.com/premiere/uxp/ppro-reference/constants/#audiodisplayformattype"><code>Constants.AudioDisplayFormatType</code></a> and <a href="https://developer.adobe.com/premiere/uxp/ppro-reference/constants/#videodisplayformattype"><code>Constants.VideoDisplayFormatType</code></a> with a <code>TimeDisplay</code>'s <a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/timedisplay/#properties"><code>type</code></a> property.</li>
+</ul>
+<pre><code>    const format = new ppro.TimeDisplay();
+    format.type = ppro.Constants.VideoDisplayFormatType.FPS_29_97;</code></pre>
+<h3>UXP Host Additions</h3>
+<p>A new property <code>buildNumber</code> has been added to the <a href="https://developer.adobe.com/premiere/uxp/uxp-api/reference-js/modules/uxp/host-information/host/">UXP <code>host</code> object</a>. This can be particularly useful for helping report any issues as of a particular version + build of Premiere.</p>
+<pre><code>const uxp = require(&quot;uxp&quot;);
+console.log(uxp.host.version);      // &quot;27.0.0&quot;
+console.log(uxp.host.buildNumber);  // &quot;42&quot;</code></pre>
+<h3>API Updates</h3>
+<ul>
+<li><a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/eventmanager/"><code>EventManager</code></a>'s <a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/eventmanager/#removeeventlistener"><code>removeEventListener</code></a> and <a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/eventmanager/#removeglobaleventlistener"><code>removeGlobalEventListener</code></a> functions now accept a third (optional) parameter <code>useCapture</code> matching the equivalent parameter for <a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/eventmanager/#addeventlistener"><code>addEventListener</code></a> and <a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/eventmanager/#addglobaleventlistener"><code>addGlobalEventListener</code></a>. This helps make sure that adding an event listener on the capture phase can be correctly removed from the capture phase to avoid event listeners staying beyond their welcome.</li>
+<li><code>ComponentParam</code>'s <a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/componentparam/#createkeyframe"><code>createKeyframe()</code></a> and <a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/componentparam/#createkeyframe"><code>getStartValue()</code></a> functions have been updated to work with the newly added <code>MogrtComment</code> and <code>MogrtText</code> classes.</li>
+</ul>
+<h3>Bug Fixes</h3>
+<ul>
+<li>Calling <a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/exporter/#exportsequenceframe"><code>Exporter.exportSequenceFrame</code></a> will now correctly queue calls internally. This previously caused issues when calling <code>exportSequenceFrame</code> back-to-back for multiple frames.</li>
+<li><a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/componentparam/#getstartvalue"><code>ComponentParam.getStartValue</code></a> for <code>Color</code>-based <code>ComponentParam</code> should no longer be lossy. Previously there were issues maintaining the blue channel that have been resolved.</li>
+<li><a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/sourcemonitor/#openfilepath"><code>SourceMonitor.openFilePath</code></a> will correctly resolve with <code>false</code> if the given file cannot be previewed in the Source Monitor.</li>
+</ul>
+<h3>Documentation Updates</h3>
+<p>Outside of the above core changes, we've also updated our documentation and <code>@adobe/premierepro</code> TypeScript declarations package to address some inconsistencies or improve and clarify how to use various classes and APIs. We'll continue reviewing these and working to make sure these are as accurate as possible.</p>
+<ul>
+<li><a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/componentparam/#getvalueattime"><code>ComponentParam.getValueAtTime()</code></a>'s return value has been better clarified as to its actual runtime values/types. In particular Point (<code>PointF</code>)-related values are actually returned as an <code>[x, y]</code> array &quot;tuple&quot;. Other supported values are returned as scalars (number, boolean, string).</li>
+<li><a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/keyframe/"><code>Keyframe</code></a>'s and <a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/pointkeyframe/"><code>PointKeyframe</code></a>'s <code>value</code> property has been better qualified in terms of its expected values/types. In particular the TypeScript declaration has been further split into getter and setter accessor declarations to highlight the difference in getting values from each Keyframe class and setting values. You can see this most clearly with <code>PointKeyframe</code>.</li>
+</ul>
+<pre><code>    const point = new ppro.PointF(0.5, 0.5);
+    const pointKeyframe = componentParam.createKeyframe(point);
+
+    // Getting the keyframe's value returns an object containing a tuple
+    // of the PointF's [x, y] coordinates.
+    console.log(pointKeyframe.value);  // { value: [0.5, 0.5] }
+
+    // Setting the keyframe's value uses a PointF
+    pointKeyframe.value = new ppro.PointF(0.75, 0.75);</code></pre>
+<ul>
+<li><a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/project/#getsequence"><code>Project.getSequence()</code></a> is now correctly documented as being an _asynchronous_ function, returning <code>Promise&lt;Sequence | null&gt;</code> rather than suggesting it always _synchronously_ returns a <code>Sequence</code> instance.</li>
+<li><a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/projectitem/#properties"><code>ProjectItem.type</code></a>, <a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/clipprojectitem/#properties"><code>ClipProjectItem.type</code></a>, and <a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/folderitem/#properties"><code>FolderItem.type</code></a> more specifically use the newly added <code>Constants.ProjectItemType</code> enumeration to help identify what type values are present for each class rather than using <code>number</code> more generically.</li>
+<li><a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/trackitemselection/#createemptyselection"><code>TrackItemSelection.createEmptySelection()</code></a> better documents lifetime and scope limitations with the empty <code>TrackItemSelection</code> object provided to the callback function. We've similarly added a new ESLint rule to the <code>@adobe/eslint-plugin-premierepro</code> plugin to help identify incorrect usage through static analysis checks.</li>
+<li><a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/transcript/#transcribeclipprojectitem"><code>Transcript.transcribeClipProjectItem()</code></a>'s options have been corrected to accept an optional <code>language</code> property rather than <code>languageCode</code>. How this works between transcription default settings and language auto-detection has been further clarified in the method's description.</li>
+</ul>]]></description>
+    </item>
     <item>
       <title>Premiere v26.5.0</title>
-      <link>https://developer.adobe.com/premiere-pro/uxp/changelog/#premiere-v2650</link>
+      <link>https://developer.adobe.com/premiere/uxp/changelog/#premiere-v2650</link>
       <guid isPermaLink="false">premiere-v2650</guid>
       <pubDate>Thu, 03 Sep 2026 00:00:00 GMT</pubDate>
       <description><![CDATA[<p>This release of Premiere comes with a number of added features, bug fixes, and a few deprecations.\&lt;br&gt;\&lt;br&gt;\&lt;a href=&quot;https://raw.githubusercontent.com/AdobeDocs/uxp-premiere-pro/refs/heads/main/src/pages/feed.xml&quot; style=&quot;display: inline-flex; align-items: center; gap: 6px;&quot;&gt;\&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 24 24&quot; width=&quot;20&quot; height=&quot;20&quot;&gt;\&lt;circle cx=&quot;6.18&quot; cy=&quot;17.82&quot; r=&quot;2.18&quot; fill=&quot;#eb1000&quot;/&gt;\&lt;path d=&quot;M4 4.44v2.83c7.03 0 12.73 5.7 12.73 12.73h2.83c0-8.59-6.97-15.56-15.56-15.56zm0 5.66v2.83c3.9 0 7.07 3.17 7.07 7.07h2.83c0-5.47-4.43-9.9-9.9-9.9z&quot; fill=&quot;#eb1000&quot;/&gt;\&lt;/svg&gt;\&lt;span&gt;Subscribe via RSS\&lt;/span&gt;\&lt;/a&gt;</p>
 <h3>New APIs</h3>
 <p>A number of new APIs have been added in this release. More details on each can be seen in each class's documentation page. If you'd like to see more examples of using all of these new APIs in action, check out the <code>premiere-api</code> sample panel in the <a href="https://github.com/AdobeDocs/uxp-premiere-pro-samples">UXP Premiere Pro Samples</a> repository.</p>
 <ul>
-<li>A new <a href="https://developer.adobe.com/premiere-pro/uxp/../ppro-reference/classes/c2paservice/"><code>C2PAService</code></a> class has been added to help with returning CAI-related information associated with a file. Additional constants <a href="https://developer.adobe.com/premiere-pro/uxp/../ppro-reference/constants/#c2pamanifestlocation"><code>Constants.C2PAManifestLocation</code></a> have been added, associated with the manifest location return value from <a href="https://developer.adobe.com/premiere-pro/uxp/../ppro-reference/classes/c2paservice/#getmanifest"><code>C2PAService.getManifest</code></a></li>
-<li><a href="https://developer.adobe.com/premiere-pro/uxp/../ppro-reference/classes/media/#getduration"><code>Media.getDuration</code></a> and <a href="https://developer.adobe.com/premiere-pro/uxp/../ppro-reference/classes/media/#getstart"><code>Media.getStart</code></a> _synchronous_ functions have been added. See more about this in the <a href="#deprecations">deprecations</a> section below.</li>
-<li>A new <a href="https://developer.adobe.com/premiere-pro/uxp/../ppro-reference/classes/mediamanager/"><code>MediaManager</code></a> class has been added. Currently this supports the ability to purge the media cache.</li>
-<li>The <a href="https://developer.adobe.com/premiere-pro/uxp/../ppro-reference/classes/transcript/"><code>Transcript</code></a> class continues to get new functionality:</li>
-<li><a href="https://developer.adobe.com/premiere-pro/uxp/../ppro-reference/classes/transcript/#islanguagepackavailable"><code>isLanguagePackAvailable</code></a> can help check if a particular language pack is available for a given language code.</li>
-<li><a href="https://developer.adobe.com/premiere-pro/uxp/../ppro-reference/classes/transcript/#transcribeclipprojectitem"><code>transcribeClipProjectItem</code></a> generates a transcription for a given <code>ClipProjectItem</code>, and settles when the transcription completes.</li>
-<li>A new <a href="https://developer.adobe.com/premiere-pro/uxp/../ppro-reference/classes/workareautils/"><code>WorkAreaUtils</code></a> class includes several functions for setting or clearing in/out points for the current work area.</li>
+<li>A new <a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/c2paservice/"><code>C2PAService</code></a> class has been added to help with returning CAI-related information associated with a file. Additional constants <a href="https://developer.adobe.com/premiere/uxp/ppro-reference/constants/#c2pamanifestlocation"><code>Constants.C2PAManifestLocation</code></a> have been added, associated with the manifest location return value from <a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/c2paservice/#getmanifest"><code>C2PAService.getManifest</code></a></li>
+<li><a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/media/#getduration"><code>Media.getDuration</code></a> and <a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/media/#getstart"><code>Media.getStart</code></a> _synchronous_ functions have been added. See more about this in the <a href="#deprecations">deprecations</a> section below.</li>
+<li>A new <a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/mediamanager/"><code>MediaManager</code></a> class has been added. Currently this supports the ability to purge the media cache.</li>
+<li>The <a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/transcript/"><code>Transcript</code></a> class continues to get new functionality:</li>
+<li><a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/transcript/#islanguagepackavailable"><code>isLanguagePackAvailable</code></a> can help check if a particular language pack is available for a given language code.</li>
+<li><a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/transcript/#transcribeclipprojectitem"><code>transcribeClipProjectItem</code></a> generates a transcription for a given <code>ClipProjectItem</code>, and settles when the transcription completes.</li>
+<li>A new <a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/workareautils/"><code>WorkAreaUtils</code></a> class includes several functions for setting or clearing in/out points for the current work area.</li>
 </ul>
 <h3>UXP Host Additions</h3>
-<p>We've also added some new functionality to the <a href="https://developer.adobe.com/premiere-pro/uxp/../uxp-api/reference-js/modules/uxp/host-information/host/">UXP <code>host</code> object</a>.</p>
+<p>We've also added some new functionality to the <a href="https://developer.adobe.com/premiere/uxp/uxp-api/reference-js/modules/uxp/host-information/host/">UXP <code>host</code> object</a>.</p>
 <ul>
 <li><code>applicationPath: string</code> is a readonly string property which contains the absolute path to the currently running Premiere application.</li>
 </ul>
@@ -46,9 +131,9 @@
     backgroundColor.value.red;</code></pre>
 <h3>Bug Fixes</h3>
 <ul>
-<li><code>ClipProjectItem</code>'s <a href="https://developer.adobe.com/premiere-pro/uxp/../ppro-reference/classes/clipprojectitem/#createsetinpointaction"><code>createSetInPointAction</code></a> and <a href="https://developer.adobe.com/premiere-pro/uxp/../ppro-reference/classes/clipprojectitem/#createsetoutpointaction"><code>createSetOutPointAction</code></a> no longer error when called.</li>
-<li>Calling <a href="https://developer.adobe.com/premiere-pro/uxp/../ppro-reference/classes/componentparam/#getvalueattime"><code>ComponentParam.getValueAtTime</code></a> without any argument would result in the function returning a <code>Promise</code> which would never settle. Now the <code>Promise</code> will reject with an error when called this way.</li>
-<li>Calling <a href="https://developer.adobe.com/premiere-pro/uxp/../ppro-reference/classes/markers/#getmarkers-1"><code>Markers.getMarkers</code></a> with any <code>filters</code> argument applied would typically throw an error. This has been fixed and should allow for correctly filtering down to the desired set of Marker types.</li>
+<li><code>ClipProjectItem</code>'s <a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/clipprojectitem/#createsetinpointaction"><code>createSetInPointAction</code></a> and <a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/clipprojectitem/#createsetoutpointaction"><code>createSetOutPointAction</code></a> no longer error when called.</li>
+<li>Calling <a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/componentparam/#getvalueattime"><code>ComponentParam.getValueAtTime</code></a> without any argument would result in the function returning a <code>Promise</code> which would never settle. Now the <code>Promise</code> will reject with an error when called this way.</li>
+<li>Calling <a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/markers/#getmarkers-1"><code>Markers.getMarkers</code></a> with any <code>filters</code> argument applied would typically throw an error. This has been fixed and should allow for correctly filtering down to the desired set of Marker types.</li>
 </ul>
 <pre><code>    const sequence: Sequence = ...
     const mySquenceMarkers: Markers = await Markers.getMarkers(sequence);
@@ -56,7 +141,7 @@
     // Other filter types include &quot;Chapter&quot; and &quot;FLVCuePoint&quot;
     const myMarkers: Marker[] = mySequenceMarkers.getMarkers([&quot;Comment&quot;, &quot;WebLink&quot;]);</code></pre>
 <ul>
-<li>Calling <a href="https://developer.adobe.com/premiere-pro/uxp/../ppro-reference/classes/project/#importaecomps"><code>Project.importAEComps</code></a> or <a href="https://developer.adobe.com/premiere-pro/uxp/../ppro-reference/classes/project/#importallaecomps"><code>Project.importAllAEComps</code></a> without a target bin defaults to adding the imported compositions to the root bin of the Project, but this was sometimes inconsistent and would resolve <code>true</code> while not actually adding anything to the project. We've fixed this to correctly handle this default and add the imported compositions to the project.</li>
+<li>Calling <a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/project/#importaecomps"><code>Project.importAEComps</code></a> or <a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/project/#importallaecomps"><code>Project.importAllAEComps</code></a> without a target bin defaults to adding the imported compositions to the root bin of the Project, but this was sometimes inconsistent and would resolve <code>true</code> while not actually adding anything to the project. We've fixed this to correctly handle this default and add the imported compositions to the project.</li>
 </ul>
 <h3>Deprecations</h3>
 <h3><code>Media.start</code> and <code>Media.duration</code> properties</h3>
@@ -79,9 +164,9 @@ const duration = media.getDuration();</code></pre>
 <h3>Documentation Updates</h3>
 <p>Outside of the above core changes, we've also updated our documentation and TypeScript declarations to address some inconsistencies. We'll continue reviewing these and working to make sure these are as accurate as possible.</p>
 <ul>
-<li><a href="https://developer.adobe.com/premiere-pro/uxp/../ppro-reference/classes/clipprojectitem/#getcomponentchain"><code>ClipProjectItem.getComponentChain</code></a> now correctly documents a <code>Promise&lt;AudioComponentChain | VideoComponentChain | null&gt;</code> return type versus the originally mistyped <code>Promise&lt;string&gt;</code></li>
-<li>The return type documented for <a href="https://developer.adobe.com/premiere-pro/uxp/../ppro-reference/classes/audiotrack/#createsetnameaction"><code>AudioTrack.createSetNameAction</code></a>, <a href="https://developer.adobe.com/premiere-pro/uxp/../ppro-reference/classes/captiontrack/#createsetnameaction"><code>CaptionTrack.createSetNameAction</code></a>, and <a href="https://developer.adobe.com/premiere-pro/uxp/../ppro-reference/classes/videotrack/#createsetnameaction"><code>VideoTrack.createSetNameAction</code></a> have been corrected to an <code>Action</code> type instead of <code>object</code>.</li>
-<li><a href="https://developer.adobe.com/premiere-pro/uxp/../ppro-reference/classes/project/#saveas"><code>Project.saveAs</code></a> documentation is more specific about its behavior: calling this will result in creating a copy of of the project, and the <code>project</code> instance itself will refer to the _copy_, not the original project. This is in line with the same behavior you would see when clicking &quot;File &gt; Save As&quot; in the application menu.</li>
+<li><a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/clipprojectitem/#getcomponentchain"><code>ClipProjectItem.getComponentChain</code></a> now correctly documents a <code>Promise&lt;AudioComponentChain | VideoComponentChain | null&gt;</code> return type versus the originally mistyped <code>Promise&lt;string&gt;</code></li>
+<li>The return type documented for <a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/audiotrack/#createsetnameaction"><code>AudioTrack.createSetNameAction</code></a>, <a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/captiontrack/#createsetnameaction"><code>CaptionTrack.createSetNameAction</code></a>, and <a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/videotrack/#createsetnameaction"><code>VideoTrack.createSetNameAction</code></a> have been corrected to an <code>Action</code> type instead of <code>object</code>.</li>
+<li><a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/project/#saveas"><code>Project.saveAs</code></a> documentation is more specific about its behavior: calling this will result in creating a copy of of the project, and the <code>project</code> instance itself will refer to the _copy_, not the original project. This is in line with the same behavior you would see when clicking &quot;File &gt; Save As&quot; in the application menu.</li>
 </ul>
 <pre><code>    const project = await Project.open(&quot;path/to/MyProject.prproj&quot;)
     await project.saveAs(&quot;path/to/MyCopiedProject.prproj&quot;);
@@ -93,7 +178,7 @@ const duration = media.getDuration();</code></pre>
     </item>
     <item>
       <title>Premiere Pro v26.3.0</title>
-      <link>https://developer.adobe.com/premiere-pro/uxp/changelog/#premiere-pro-v2630</link>
+      <link>https://developer.adobe.com/premiere/uxp/changelog/#premiere-pro-v2630</link>
       <guid isPermaLink="false">premiere-pro-v2630</guid>
       <pubDate>Fri, 10 Jul 2026 00:00:00 GMT</pubDate>
       <description><![CDATA[<p>This release of Premiere comes with a few breaking changes we want to call out, as well as a swath of new APIs worth looking through.</p>
@@ -130,44 +215,44 @@ project.lockedAccess(() =&gt; {
 <p>Creating <code>Action</code>s within a <code>lockedAccess</code> call is important: many <code>Action</code>s contain data that can quickly become stale or inconsistent with other actions that might take place in Premiere (e.g., an editor is making changes that might conflict with a UXP plugin operating at the same time). Using the <code>lockedAccess</code> makes sure these actions are sequenced and properly applied to the Undo history.</p>
 <p>The new <code>@adobe/eslint-plugin-premierepro</code> ESLint plugin offers several rules which help catch these cases to help make sure <code>Action</code> creation and usage in your plugin follows best practices. For more information see the documentation pages for:</p>
 <ul>
-<li>The <a href="https://developer.adobe.com/premiere-pro/uxp/../resources/fundamentals/eslint-support/">ESLint Support</a> fundamentals page</li>
+<li>The <a href="https://developer.adobe.com/premiere/uxp/resources/fundamentals/eslint-support/">ESLint Support</a> fundamentals page</li>
 <li>The <a href="https://github.com/adobe/eslint-plugin-premierepro"><code>adobe/eslint-plugin-premierepro</code></a> Github repo which includes setup and configuration details as well as docs for individual rules.</li>
 </ul>
 <h3>New APIs</h3>
 <p>A number of new APIs have been added in this release. More details on each can be seen in each class's documentation page. If you'd like to see more examples of using all of these new APIs in action, check out the <code>premiere-api</code> sample panel in the <a href="https://github.com/AdobeDocs/uxp-premiere-pro-samples">UXP Premiere Pro Samples</a> repository.</p>
 <ul>
-<li><a href="https://developer.adobe.com/premiere-pro/uxp/../ppro-reference/classes/audiotrack/#createsetnameaction"><code>AudioTrack</code>s</a>, <a href="https://developer.adobe.com/premiere-pro/uxp/../ppro-reference/classes/captiontrack/#createsetnameaction"><code>CaptionTrack</code>s</a>, and <a href="https://developer.adobe.com/premiere-pro/uxp/../ppro-reference/classes/videotrack/#createsetnameaction"><code>VideoTrack</code>s</a> can now be renamed via a <code>createSetNameAction</code> function added to each class.</li>
-<li><a href="https://developer.adobe.com/premiere-pro/uxp/../ppro-reference/classes/clipprojectitem/#createsubclipaction"><code>ClipProjectItem.createSubClipAction</code></a> lets you create sub clips from the <code>ClipProjectItem</code>.</li>
-<li><a href="https://developer.adobe.com/premiere-pro/uxp/../ppro-reference/classes/encodermanager/"><code>EncoderManager</code></a> has a few new functions added for helping with exporting and using AME:</li>
-<li><a href="https://developer.adobe.com/premiere-pro/uxp/../ppro-reference/classes/encodermanager/#launchencoder"><code>launchEncoder</code></a> to launch your local AME instance.</li>
-<li><a href="https://developer.adobe.com/premiere-pro/uxp/../ppro-reference/classes/encodermanager/#setembeddedxmpenabled"><code>setEmbeddedXMPEnabled</code></a> to toggle embedding XMP metadata</li>
-<li><a href="https://developer.adobe.com/premiere-pro/uxp/../ppro-reference/classes/encodermanager/#setsidecarxmpenabled"><code>setSidecarXMPEnabled</code></a> to toggle adding XMP metadata in a sidecar file</li>
-<li><a href="https://developer.adobe.com/premiere-pro/uxp/../ppro-reference/classes/encodermanager/#startbatchencode"><code>startBatchEncode</code></a> to start any queued encodes in AME</li>
-<li><a href="https://developer.adobe.com/premiere-pro/uxp/../ppro-reference/classes/marker/"><code>Marker</code>s</a> now have a unique <code>guid</code> property.</li>
-<li>A new <a href="https://developer.adobe.com/premiere-pro/uxp/../ppro-reference/classes/objectmaskutils/"><code>ObjectMaskUtils</code></a> class has been added.</li>
-<li><a href="https://developer.adobe.com/premiere-pro/uxp/../ppro-reference/classes/project/#createsequencewithpresetpath"><code>Project.createSequenceWithPresetPath</code></a> has been added to compliment <a href="https://developer.adobe.com/premiere-pro/uxp/../ppro-reference/classes/project/#createsequence"><code>Project.createSequence</code></a> when using a Sequence Preset.</li>
-<li>A new <a href="https://developer.adobe.com/premiere-pro/uxp/../ppro-reference/classes/projectconverter/#exportaaf"><code>ProjectConverter.exportAAF</code></a> export function has been added for AAF support. You can see what options are available when exporting AAF project files via the separate <a href="https://developer.adobe.com/premiere-pro/uxp/../ppro-reference/classes/aafexportoptions/"><code>AAFExportOptions</code></a> class.</li>
-<li>You can set the <a href="https://developer.adobe.com/premiere-pro/uxp/../ppro-reference/classes/sourcemonitor/"><code>SourceMonitor</code>'s</a> current position using <a href="https://developer.adobe.com/premiere-pro/uxp/../ppro-reference/classes/sourcemonitor/#setposition"><code>setPosition</code></a>.</li>
-<li><a href="https://developer.adobe.com/premiere-pro/uxp/../ppro-reference/classes/transcript/"><code>Transcript</code></a> has added functions for working with transcriptions.</li>
-<li><a href="https://developer.adobe.com/premiere-pro/uxp/../ppro-reference/classes/transcript/#querysupportedlanguages"><code>querySupportedLanguages</code></a> to see what language packs are currently available</li>
-<li><a href="https://developer.adobe.com/premiere-pro/uxp/../ppro-reference/classes/transcript/#hastranscript"><code>hasTranscript</code></a> to check if a <code>ClipProjectItem</code> has already been transcribed</li>
+<li><a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/audiotrack/#createsetnameaction"><code>AudioTrack</code>s</a>, <a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/captiontrack/#createsetnameaction"><code>CaptionTrack</code>s</a>, and <a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/videotrack/#createsetnameaction"><code>VideoTrack</code>s</a> can now be renamed via a <code>createSetNameAction</code> function added to each class.</li>
+<li><a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/clipprojectitem/#createsubclipaction"><code>ClipProjectItem.createSubClipAction</code></a> lets you create sub clips from the <code>ClipProjectItem</code>.</li>
+<li><a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/encodermanager/"><code>EncoderManager</code></a> has a few new functions added for helping with exporting and using AME:</li>
+<li><a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/encodermanager/#launchencoder"><code>launchEncoder</code></a> to launch your local AME instance.</li>
+<li><a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/encodermanager/#setembeddedxmpenabled"><code>setEmbeddedXMPEnabled</code></a> to toggle embedding XMP metadata</li>
+<li><a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/encodermanager/#setsidecarxmpenabled"><code>setSidecarXMPEnabled</code></a> to toggle adding XMP metadata in a sidecar file</li>
+<li><a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/encodermanager/#startbatchencode"><code>startBatchEncode</code></a> to start any queued encodes in AME</li>
+<li><a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/marker/"><code>Marker</code>s</a> now have a unique <code>guid</code> property.</li>
+<li>A new <a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/objectmaskutils/"><code>ObjectMaskUtils</code></a> class has been added.</li>
+<li><a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/project/#createsequencewithpresetpath"><code>Project.createSequenceWithPresetPath</code></a> has been added to compliment <a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/project/#createsequence"><code>Project.createSequence</code></a> when using a Sequence Preset.</li>
+<li>A new <a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/projectconverter/#exportaaf"><code>ProjectConverter.exportAAF</code></a> export function has been added for AAF support. You can see what options are available when exporting AAF project files via the separate <a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/aafexportoptions/"><code>AAFExportOptions</code></a> class.</li>
+<li>You can set the <a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/sourcemonitor/"><code>SourceMonitor</code>'s</a> current position using <a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/sourcemonitor/#setposition"><code>setPosition</code></a>.</li>
+<li><a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/transcript/"><code>Transcript</code></a> has added functions for working with transcriptions.</li>
+<li><a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/transcript/#querysupportedlanguages"><code>querySupportedLanguages</code></a> to see what language packs are currently available</li>
+<li><a href="https://developer.adobe.com/premiere/uxp/ppro-reference/classes/transcript/#hastranscript"><code>hasTranscript</code></a> to check if a <code>ClipProjectItem</code> has already been transcribed</li>
 </ul>]]></description>
     </item>
     <item>
       <title>Premiere Pro v26.2.0</title>
-      <link>https://developer.adobe.com/premiere-pro/uxp/changelog/#premiere-pro-v2620</link>
+      <link>https://developer.adobe.com/premiere/uxp/changelog/#premiere-pro-v2620</link>
       <guid isPermaLink="false">premiere-pro-v2620</guid>
       <pubDate>Thu, 26 Mar 2026 00:00:00 GMT</pubDate>
       <description><![CDATA[<h3>UXP Hybrid Plugin Support</h3>
-<p>Premiere Pro now officially supports <a href="https://developer.adobe.com/premiere-pro/uxp/../plugins/hybrid-plugins/">UXP Hybrid Plugins</a>, allowing developers to extend their UXP plugins with native C++ libraries. Hybrid plugins enable performance-critical workloads—such as audio/video processing, ML inference, and integration with native SDKs—to run as compiled code alongside the JavaScript-based plugin UI and logic.</p>
+<p>Premiere Pro now officially supports <a href="https://developer.adobe.com/premiere/uxp/plugins/hybrid-plugins/">UXP Hybrid Plugins</a>, allowing developers to extend their UXP plugins with native C++ libraries. Hybrid plugins enable performance-critical workloads—such as audio/video processing, ML inference, and integration with native SDKs—to run as compiled code alongside the JavaScript-based plugin UI and logic.</p>
 <ul>
 <li><strong>UXP Hybrid Plugin SDK</strong>: download from the <a href="https://developer.adobe.com/console">Adobe Developer Console</a>. The SDK provides C++ headers, utilities, and templates for building native addons (<code>.uxpaddon</code> files).</li>
-<li><strong>New documentation</strong>: <a href="https://developer.adobe.com/premiere-pro/uxp/../plugins/hybrid-plugins/">Overview</a>, <a href="https://developer.adobe.com/premiere-pro/uxp/../plugins/hybrid-plugins/build/">Building Hybrid Plugins</a>, and <a href="https://developer.adobe.com/premiere-pro/uxp/../plugins/hybrid-plugins/faq/">FAQ</a>.</li>
+<li><strong>New documentation</strong>: <a href="https://developer.adobe.com/premiere/uxp/plugins/hybrid-plugins/">Overview</a>, <a href="https://developer.adobe.com/premiere/uxp/plugins/hybrid-plugins/build/">Building Hybrid Plugins</a>, and <a href="https://developer.adobe.com/premiere/uxp/plugins/hybrid-plugins/faq/">FAQ</a>.</li>
 </ul>]]></description>
     </item>
     <item>
       <title>Premiere Pro v25.6.0</title>
-      <link>https://developer.adobe.com/premiere-pro/uxp/changelog/#premiere-pro-v2560</link>
+      <link>https://developer.adobe.com/premiere/uxp/changelog/#premiere-pro-v2560</link>
       <guid isPermaLink="false">premiere-pro-v2560</guid>
       <pubDate>Tue, 18 Nov 2025 00:00:00 GMT</pubDate>
       <description><![CDATA[<h3>Official Release of UXP extensibility in Premiere Pro</h3>
@@ -184,7 +269,7 @@ project.lockedAccess(() =&gt; {
     </item>
     <item>
       <title>Premiere Pro v25.2.0</title>
-      <link>https://developer.adobe.com/premiere-pro/uxp/changelog/#premiere-pro-v2520</link>
+      <link>https://developer.adobe.com/premiere/uxp/changelog/#premiere-pro-v2520</link>
       <guid isPermaLink="false">premiere-pro-v2520</guid>
       <pubDate>Thu, 05 Dec 2024 00:00:00 GMT</pubDate>
       <description><![CDATA[<h3>Initial Public Beta Release for UXP in Premiere Pro</h3>
